@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sabnieuws</title>
+  <style>
+    :root {
+      --bg:         #0b0b0f;
+      --surface:    #13131a;
+      --surface2:   #1a1a24;
+      --border:     #2c2c3e;
+      --border2:    #3a3a52;
+      --accent:     #f7931a;
+      --accent-dim: rgba(247,147,26,.12);
+      --accent-glow:rgba(247,147,26,.25);
+      --text:       #e8e8f0;
+      --text2:      #a0a0b8;
+      --text3:      #606078;
+      --green:      #22c55e;
+      --red:        #ef4444;
+      --radius:     10px;
+      --ease:       .18s ease;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 40px;
+    }
+
+    /* ── header ── */
+    header {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 24px 0 28px;
+    }
+
+    .logo {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 16px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .page-title h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -.4px;
+    }
+
+    .page-title h1 span { color: var(--accent); }
+
+    .page-title p {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 2px;
+    }
+
+    /* ── card ── */
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card + .card { margin-top: 16px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color var(--ease), box-shadow var(--ease);
+      font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    input[type="text"]::placeholder { color: var(--text3); }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all var(--ease);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 12px var(--accent-glow);
+    }
+
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { opacity: .4; cursor: not-allowed; filter: none; }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text2);
+      border: 1px solid var(--border2);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── uitleg ── */
+    .uitleg {
+      font-size: 12px;
+      color: var(--text3);
+      line-height: 1.7;
+      margin-top: 16px;
+    }
+
+    .uitleg strong { color: var(--text2); }
+
+    /* ── resultaat ── */
+    .result-box {
+      display: none;
+      margin-top: 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .result-box.show { display: block; }
+
+    .result-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 6px;
+    }
+
+    .result-link {
+      font-size: 12px;
+      color: var(--accent);
+      word-break: break-all;
+      text-decoration: none;
+      font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+    }
+
+    .result-link:hover { text-decoration: underline; }
+
+    .err-box {
+      display: none;
+      margin-top: 12px;
+      background: rgba(239,68,68,.08);
+      border: 1px solid rgba(239,68,68,.35);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--red);
+    }
+
+    .err-box.show { display: block; }
+
+    /* ── hoe werkt het ── */
+    .stap {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .stap:last-child { margin-bottom: 0; }
+
+    .stap-nr {
+      width: 24px; height: 24px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(247,147,26,.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .stap-tekst { font-size: 13px; color: var(--text2); line-height: 1.6; }
+    .stap-tekst strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">📰</div>
+    <div class="page-title">
+      <h1>Sab<span>nieuws</span></h1>
+      <p>Bewaar nieuwsartikelen voor altijd — ook als ze verdwijnen</p>
+    </div>
+  </header>
+
+  <!-- archiveer kaart -->
+  <div class="card">
+    <label>Plak hier de link van het artikel</label>
+    <input type="text" id="url-input" placeholder="https://www.nu.nl/artikel/..." oninput="onInput()" />
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-archive" onclick="archiveer()" disabled>📦 Archiveer artikel</button>
+      <button class="btn-secondary" onclick="zoekOp()">🔍 Zoek bestaand archief</button>
+    </div>
+
+    <div class="err-box" id="err-box">Voer eerst een geldige link in (moet beginnen met http).</div>
+
+    <div class="result-box" id="result-box">
+      <div class="result-label">Jouw archieflink</div>
+      <a class="result-link" id="result-link" href="#" target="_blank"></a>
+    </div>
+
+    <div class="uitleg">
+      <strong>Archiveer</strong> — maakt een nieuwe snapshot van de pagina zoals die er nu uitziet.<br>
+      <strong>Zoek bestaand archief</strong> — kijkt of het artikel al eerder is opgeslagen.
+    </div>
+  </div>
+
+  <!-- hoe werkt het -->
+  <div class="card">
+    <label>Hoe werkt het?</label>
+
+    <div class="stap">
+      <div class="stap-nr">1</div>
+      <div class="stap-tekst"><strong>Kopieer de link</strong> van het nieuwsartikel dat je wilt bewaren.</div>
+    </div>
+    <div class="stap">
+      <div class="stap-nr">2</div>
+      <div class="stap-tekst"><strong>Plak de link</strong> in het veld hierboven en klik op "Archiveer artikel".</div>
+    </div>
+    <div class="stap">
+      <div class="stap-nr">3</div>
+      <div class="stap-tekst"><strong>Bewaar de archieflink</strong> die je terugkrijgt — daarmee open je het artikel altijd, ook als het origineel verdwenen is.</div>
+    </div>
+    <div class="stap">
+      <div class="stap-nr">4</div>
+      <div class="stap-tekst">Zit het artikel achter een betaalmuur? <strong>Probeer dan "Zoek bestaand archief"</strong> — vaak is het al eerder opgeslagen.</div>
+    </div>
+  </div>
+
+  <script>
+    function isGeldig(url) {
+      return url.startsWith('http://') || url.startsWith('https://');
+    }
+
+    function onInput() {
+      const url = document.getElementById('url-input').value.trim();
+      document.getElementById('btn-archive').disabled = !isGeldig(url);
+      document.getElementById('err-box').classList.remove('show');
+      document.getElementById('result-box').classList.remove('show');
+    }
+
+    function archiveer() {
+      const url = document.getElementById('url-input').value.trim();
+      if (!isGeldig(url)) {
+        document.getElementById('err-box').classList.add('show');
+        return;
+      }
+      const archiefUrl = 'https://archive.is/?run=1&url=' + encodeURIComponent(url);
+      const link = document.getElementById('result-link');
+      link.href = archiefUrl;
+      link.textContent = archiefUrl;
+      document.getElementById('result-box').classList.add('show');
+      window.open(archiefUrl, '_blank');
+    }
+
+    function zoekOp() {
+      const url = document.getElementById('url-input').value.trim();
+      if (!isGeldig(url)) {
+        document.getElementById('err-box').classList.add('show');
+        return;
+      }
+      window.open('https://archive.is/' + encodeURIComponent(url), '_blank');
+    }
+  </script>
+
+</body>
+</html>
