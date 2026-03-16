@@ -305,7 +305,7 @@
       link.href = archiefUrl;
       link.textContent = archiefUrl;
       document.getElementById('result-box').classList.add('show');
-      window.open(archiefUrl, '_blank');
+      link.click();
     }
 
     function zoekOp() {
@@ -314,7 +314,10 @@
         document.getElementById('err-box').classList.add('show');
         return;
       }
-      window.open('https://archive.is/' + encodeURIComponent(url), '_blank');
+      const zoekLink = document.createElement('a');
+      zoekLink.href = 'https://archive.is/' + encodeURIComponent(url);
+      zoekLink.target = '_blank';
+      zoekLink.click();
     }
   </script>
 
